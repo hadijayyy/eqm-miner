@@ -1,0 +1,10 @@
+{
+  "name": "juara-sempoa",
+  "private": true,
+  "description": "Game hitung cepat 3D dengan three.js. Tanpa proses build.",
+  "scripts": {
+    "test": "node --test test/aturan.test.js",
+    "uji": "node test/uji-browser.js",
+    "simulasi": "node tools/simulasi.js"
+  }
+}

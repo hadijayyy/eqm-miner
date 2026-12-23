@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Juara Sempoa</title>
+<meta name="claude:search" content="Game hitung cepat 3D. Lawan monster manik sempoa dengan tambah, kurang, kali, dan bagi. Ada Story 30 lawan, Endless, Timer, Flash Anzan, tantangan harian, ujian Kyu dan Dan, statistik kecepatan, dan tantang teman dengan soal yang sama.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e120a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="dunia" aria-hidden="true"><canvas id="kanvas"></canvas></div>
+
+<div id="muat" role="status">
+  <p class="muatJudul">Juara Sempoa</p>
+  <p id="muatTeks">Menyusun manik…</p>
+  <div class="muatRel"><i id="muatIsi"></i></div>
+</div>
+
+<main id="layar" hidden></main>
+
+<section id="main" hidden aria-label="Permainan">
+  <header id="hudAtas"><button class="ikon" id="tJeda" type="button" aria-label="Jeda"></button><div id="hudTengah"></div><div id="hudKanan"></div></header>
+  <div id="ruang"><div id="lempar" aria-hidden="true"></div><div id="kartu" hidden></div></div>
+  <div id="papan"><div id="papanAtas"></div><div id="soal" aria-live="off"></div><div id="jawab" role="status" aria-label="Jawaban"></div><p id="bisik"></p></div>
+  <div id="tombol"></div>
+</section>
+
+<div id="kilat" hidden><div id="kilatAngka"></div><div id="kilatBawah"></div></div>
+<div id="tutup" hidden></div>
+<div id="pesan" role="status" hidden></div>
+<script src="js/muat.js"></script>
+</body>
+</html>
