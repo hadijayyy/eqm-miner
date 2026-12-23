@@ -2,6 +2,8 @@
 
 Target: web/HP kasual, satu ronde 1-3 menit, bisa dibuat sendirian. Riset 23 Desember 2026.
 
+> **Pembaruan:** Tempat Aman sudah dibuat sampai bisa dimainkan, lalu ditinggalkan karena tema, tempo, dan tampilannya tidak disukai. Gantinya [Benang Merah](02-konsep-benang-merah.md), yang lahir dari riset terpisah khusus game memory dan tidak ada di daftar 10 ini. Skor di bawah dibiarkan apa adanya.
+
 **Pemenang: Tempat Aman, 87,5 dari 100.** Kamu menyembunyikan barang dari maling, lalu harus ingat sendiri tempatnya.
 
 ## Soal "belum pernah ada"

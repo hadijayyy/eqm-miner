@@ -1,219 +1,116 @@
-// Aturan Tempat Aman. Murni logika, tanpa DOM, supaya bisa dites dan disimulasikan.
+// Aturan Benang Merah. Murni logika, tanpa tampilan, supaya bisa dites dan disimulasikan.
 (function (root) {
-  // umum = seberapa sering orang (dan maling) kepikiran tempat ini duluan.
-  const SPOTS = [
-    { id: 'lemari', nama: 'Lemari baju', umum: 3 },
-    { id: 'koper', nama: 'Koper', umum: 1.8 },
-    { id: 'lukisan', nama: 'Balik lukisan', umum: 1.8 },
-    { id: 'jaket', nama: 'Saku jaket', umum: 1.4 },
-    { id: 'bantal', nama: 'Sarung bantal', umum: 2.2 },
-    { id: 'kasur', nama: 'Kolong kasur', umum: 3 },
-    { id: 'cermin', nama: 'Balik cermin', umum: 0.8 },
-    { id: 'p3k', nama: 'Kotak P3K', umum: 1 },
-    { id: 'handuk', nama: 'Lipatan handuk', umum: 0.8 },
-    { id: 'wastafel', nama: 'Lemari wastafel', umum: 1.2 },
-    { id: 'kloset', nama: 'Tangki kloset', umum: 0.6 },
-    { id: 'bak', nama: 'Bak mandi', umum: 0.5 },
-    { id: 'jam', nama: 'Balik jam dinding', umum: 0.9 },
-    { id: 'buku', nama: 'Sela buku', umum: 1.6 },
-    { id: 'tv', nama: 'Belakang TV', umum: 1.2 },
-    { id: 'pot', nama: 'Pot bunga', umum: 1.2 },
-    { id: 'sofa', nama: 'Selipan sofa', umum: 1.6 },
-    { id: 'kaleng', nama: 'Kaleng biskuit', umum: 2.2 },
-    { id: 'toples', nama: 'Toples kerupuk', umum: 1.1 },
-    { id: 'magicom', nama: 'Magic com', umum: 0.6 },
-    { id: 'freezer', nama: 'Freezer', umum: 1.2 },
-    { id: 'panci', nama: 'Panci', umum: 0.8 },
-    { id: 'beras', nama: 'Karung beras', umum: 1.2 },
-    { id: 'laci', nama: 'Laci dapur', umum: 2 },
-  ];
-  // nilai dalam ribu rupiah
-  const ITEMS = [
-    { id: 'amplop', nama: 'Amplop THR', nilai: 100 },
-    { id: 'cincin', nama: 'Cincin emas', nilai: 250 },
-    { id: 'kunci', nama: 'Kunci motor', nilai: 150 },
-    { id: 'celengan', nama: 'Celengan ayam', nilai: 80 },
-    { id: 'kalung', nama: 'Kalung mutiara', nilai: 200 },
-    { id: 'arloji', nama: 'Jam tangan', nilai: 180 },
-    { id: 'emas', nama: 'Emas batangan', nilai: 500 },
-    { id: 'hp', nama: 'HP jadul', nilai: 90 },
-    { id: 'nastar', nama: 'Nastar terakhir', nilai: 40 },
-    { id: 'foto', nama: 'Foto mantan', nilai: 10 },
-    { id: 'tabungan', nama: 'Buku tabungan', nilai: 160 },
-    { id: 'remote', nama: 'Remote TV', nilai: 30 },
-  ];
-  const HARI = 864e5, NYAWA = 3;
-
   function rng(seed) { // mulberry32
     let a = seed >>> 0;
-    return () => {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+    return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  function acak(arr, r) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
-  }
+  function acak(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  const jumlahBarang = m => Math.min(7, 3 + Math.floor(m / 2));   // 3 4 4 5 5 6 6 7...
-  const jumlahGeledah = m => Math.min(20, 2 + m);                 // 3 4 5 6...
-  const waktuSembunyi = m => Math.max(3000, 7000 - m * 600);      // ms per barang
+  const GAMBAR = 18, WARNA = 6;
+  const tepi = (a, z) => (a < z ? a + '-' + z : z + '-' + a);
 
-  // Rumah = yang bertahan antar permainan: ingatan maling, harta yang terlupa, album.
-  function rumahBaru() {
-    return { hafal: SPOTS.map(() => 0), pasang: {}, harta: [], album: {}, rekorMalam: 0, rekorUang: 0, main: 0, malamTotal: 0 };
-  }
-
-  const MATA = 1.6, MATA_PASANG = 6, LUPA_MALING = 0.93;
-  // Tiga hal yang membuat maling curiga pada sebuah tempat: tempatnya umum, kamu sering memakainya,
-  // atau barang yang kamu punya malam ini biasanya kamu taruh di situ.
-  const bobotMaling = (rumah, barang = []) => SPOTS.map((s, i) =>
-    s.umum + MATA * rumah.hafal[i] + barang.reduce((a, it) => a + MATA_PASANG * Math.max(0, ((rumah.pasang[it] || {})[i] || 0) - 0.5), 0));
-
-  // Maling memilih k tempat berbeda, peluangnya sebanding dengan bobot.
-  // Dia tahu barang apa saja yang ada di rumah, tapi tidak pernah diberi tahu posisinya.
-  function rencanaMaling(rumah, k, r, barang) {
-    const w = bobotMaling(rumah, barang), hasil = [];
-    for (let n = 0; n < Math.min(k, SPOTS.length); n++) {
-      let x = r() * w.reduce((a, b) => a + b, 0), i = 0;
-      while (i < w.length - 1 && (x -= w[i]) >= 0) i++;
-      while (w[i] === 0) i = (i + 1) % w.length;
-      hasil.push(i); w[i] = 0;
+  // Level: peta baris teks. '#' kartu, '.' lubang sobek. Lihat levels.js untuk arti field lain.
+  function buat(lv, r) {
+    const R = lv.peta.length, C = lv.peta[0].length, sel = [], lubang = new Set();
+    lv.peta.forEach((b, y) => [...b].forEach((ch, x) => { if (ch === '.') lubang.add(y * C + x); }));
+    const isi = Array.from({ length: R * C }, (_, i) => i).filter(i => !lubang.has(i)), P = isi.length / 2;
+    if (P % 1) throw new Error('jumlah kartu ganjil');
+    for (let coba = 0; coba < 500; coba++) {
+      // id kartu = gambar + warna*GAMBAR. Pada level "mirip", satu gambar dipakai dua pasangan beda warna.
+      const g = acak(Array.from({ length: GAMBAR }, (_, i) => i), r), id = [];
+      for (let p = 0; p < P; p++) id.push(lv.mirip ? g[p >> 1] + (1 + (p % 2)) * GAMBAR : g[p]);
+      sel.length = 0; for (let i = 0; i < R * C; i++) sel.push(null);
+      acak([...id, ...id], r).forEach((k, n) => { sel[isi[n]] = k; });
+      const b = { R, C, sel: sel.slice(), lubang, jepit: new Set(acak(isi, r).slice(0, lv.jepit || 0)), pakai: new Set(), jahitan: [], pudar: 0, tembok: lv.tembok || 0,
+        angin: lv.angin || 0, jalur: [], pasang: P, total: P, beruntun: 0, pas: 0, selesai: '' };
+      if (kusut(b) || (lv.wajar && coba < 400 && ideal(b) > lv.wajar)) continue; // kocokan yang rutenya kepanjangan tidak adil
+      b.modal = b.benang = lv.benang; b.b3 = lv.b3; b.b2 = lv.b2;
+      return b;
     }
-    return hasil;
-  }
-  // Tempat yang paling dicurigai karena kebiasaan pemain sendiri (bukan cuma karena umum).
-  function palingHafal(rumah, n = 3) {
-    return rumah.hafal.map((h, i) => [i, h]).filter(x => x[1] >= 0.8).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+    throw new Error('tidak ketemu susunan yang bisa diselesaikan');
   }
 
-  // Pasangan barang-tempat yang sudah ketebak, mis. "cincin selalu di pot". Dua kali saja sudah kebaca.
-  function pasanganHafal(rumah) {
-    const out = [];
-    for (const it in rumah.pasang) for (const s in rumah.pasang[it]) if (rumah.pasang[it][s] >= 1.5) out.push({ item: +it, spot: +s, n: rumah.pasang[it][s] });
-    return out.sort((a, b) => b.n - a.n);
-  }
-
-  const nilaiHarta = (h, rumah, kini) => {
-    const malam = Math.max(0, rumah.malamTotal - h.malam), hari = Math.max(0, Math.floor((kini - h.ts) / HARI));
-    return Math.round(ITEMS[h.item].nilai * Math.min(4, 1.5 + 0.1 * malam + 0.25 * hari));
-  };
-
-  function mulai(rumah) {
-    rumah.main++;
-    return { malam: 0, nyawa: NYAWA, uang: 0, beruntun: 0, log: [], stat: { ingat: 0, lupa: 0, dicuri: 0, nemu: 0 }, selesai: false, sebab: '' };
-  }
-  function mulaiMalam(g, rumah, r) {
-    g.malam++; rumah.malamTotal++;
-    g.barang = acak(ITEMS.map((_, i) => i), r).slice(0, jumlahBarang(g.malam));
-    g.taruh = {}; g.isi = {}; g.log.push('');
-    return g.barang;
-  }
-  function gali(g, rumah, spot, kini) { // cek harta lama di tempat ini
-    const i = rumah.harta.findIndex(h => h.spot === spot);
-    if (i < 0) return null;
-    const h = rumah.harta.splice(i, 1)[0], nilai = nilaiHarta(h, rumah, kini);
-    const malam = Math.max(0, rumah.malamTotal - h.malam), hari = Math.max(0, Math.floor((kini - h.ts) / HARI));
-    const id = ITEMS[h.item].id, lama = rumah.album[id] || { kali: 0, malam: 0, hari: 0 };
-    rumah.album[id] = { kali: lama.kali + 1, malam: Math.max(lama.malam, malam), hari: Math.max(lama.hari, hari) };
-    g.uang += nilai; g.stat.nemu++; g.log[g.log.length - 1] += 'n';
-    return { item: h.item, nilai, malam, hari };
-  }
-  function sembunyikan(g, rumah, item, spot, kini) {
-    if (g.isi[spot] !== undefined) return { ok: false };
-    const nemu = gali(g, rumah, spot, kini);
-    g.taruh[item] = spot; g.isi[spot] = item;
-    return { ok: true, nemu };
-  }
-  function malamMaling(g, rumah, r) {
-    const taruhan = Object.entries(g.taruh); // dicatat dulu, dipakai untuk belajar setelah menggeledah
-    const rute = rencanaMaling(rumah, jumlahGeledah(g.malam), r, g.barang).map(spot => {
-      const item = g.isi[spot];
-      if (item === undefined) return { spot, item: null };
-      delete g.isi[spot]; delete g.taruh[item];
-      g.stat.dicuri++; g.log[g.log.length - 1] += 'x';
-      return { spot, item };
-    });
-    // Maling belajar SETELAH menggeledah: yang dipelajari adalah kebiasaan malam ini.
-    rumah.hafal = rumah.hafal.map(h => h * LUPA_MALING);
-    for (const [item, spot] of taruhan) {
-      rumah.hafal[spot] += 1;
-      const p = rumah.pasang[item] || (rumah.pasang[item] = {});
-      for (const k in p) if ((p[k] *= 0.85) < 0.1) delete p[k];
-      p[spot] = (p[spot] || 0) + 1;
+  // benang yang habis kalau semua kartu sudah diketahui dan selalu ambil pasangan terdekat (tanpa angin)
+  function ideal(asal) {
+    const b = { ...asal, sel: asal.sel.slice(), pakai: new Set(asal.pakai), jahitan: asal.jahitan.slice(), jalur: [], benang: 9999, angin: 0 };
+    while (!b.selesai) {
+      let p = null; for (const [a, z] of pasangan(b)) { const x = rute(b, a, z); if (x && (!p || x.length < p.length)) p = x; }
+      if (!p) return Infinity; mulai(b, p[0]); for (const i of p.slice(1)) maju(b, i); periksa(b);
     }
-    g.tanya = acak(Object.keys(g.taruh).map(Number), r);
-    if (!g.tanya.length) { g.selesai = true; g.sebab = 'ludes'; }
-    return rute;
-  }
-  function jawab(g, rumah, item, spot, kini) {
-    const benar = g.taruh[item] === spot;
-    const nemu = gali(g, rumah, spot, kini);
-    const out = { benar, nemu, dapat: 0, isinya: null };
-    g.tanya = g.tanya.filter(x => x !== item);
-    if (benar) {
-      g.beruntun++;
-      out.dapat = Math.round(ITEMS[item].nilai * Math.min(3, 1 + 0.2 * (g.beruntun - 1)));
-      g.uang += out.dapat; g.stat.ingat++; g.log[g.log.length - 1] += 'o';
-      delete g.isi[spot];
-    } else {
-      if (g.isi[spot] !== undefined) out.isinya = g.isi[spot];
-      g.beruntun = 0; g.nyawa--; g.stat.lupa++; g.log[g.log.length - 1] += '-';
-      // Barangnya tidak hilang. Dia menunggu di tempat aslinya, entah sampai kapan.
-      const asli = g.taruh[item];
-      rumah.harta.push({ item, spot: asli, malam: rumah.malamTotal, ts: kini });
-      delete g.isi[asli];
-      if (g.nyawa <= 0) { g.selesai = true; g.sebab = 'lupa'; }
-    }
-    delete g.taruh[item];
-    return out;
-  }
-  function tutupMalam(g, rumah) {
-    const baris = g.log[g.log.length - 1];
-    const sempurna = !g.selesai && !/[x-]/.test(baris);
-    let bonusNyawa = false;
-    if (sempurna && g.nyawa < NYAWA) { g.nyawa++; bonusNyawa = true; }
-    return { sempurna, bonusNyawa };
-  }
-  // Nyawa habis saat masih ada barang yang belum ditanya: ikut terkubur jadi harta lupa.
-  function akhiri(g, rumah, kini) {
-    for (const item of Object.keys(g.taruh || {}).map(Number)) {
-      rumah.harta.push({ item, spot: g.taruh[item], malam: rumah.malamTotal, ts: kini });
-      delete g.taruh[item];
-    }
-    const rekor = g.uang > rumah.rekorUang || g.malam > rumah.rekorMalam;
-    rumah.rekorUang = Math.max(rumah.rekorUang, g.uang);
-    rumah.rekorMalam = Math.max(rumah.rekorMalam, g.malam);
-    return { rekor };
+    return 9999 - b.benang;
   }
 
-  // Kode rampok: NAMA-xxxxxxxx. Diacak ringan supaya tidak terbaca sekilas, bukan enkripsi.
-  const RAMPOK_ITEM = [0, 1, 2, 6, 8], RAMPOK_COBA = 8, P = 7962637, KALI = 3571429;
-  const cek = (nama, x) => { let c = 17; for (const ch of nama + x) c = (c * 31 + ch.charCodeAt(0)) % 1296; return c; };
-  const bersih = n => String(n || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'TEMAN';
-  function modInv(a, m) { let [r0, r1, s0, s1] = [a, m, 1, 0]; while (r1) { const q = Math.floor(r0 / r1); [r0, r1, s0, s1] = [r1, r0 - q * r1, s1, s0 - q * s1]; } return ((s0 % m) + m) % m; }
-  const mul = (a, b) => Number((BigInt(a) * BigInt(b)) % BigInt(P));
-  function buatKode(nama, spots) {
-    const n = bersih(nama); let x = 0;
-    for (const s of spots) x = x * 24 + s;
-    const y = mul(x + 1, KALI).toString(36).padStart(5, '0');
-    return `${n}-${y}${cek(n, y).toString(36).padStart(2, '0')}`.toLowerCase();
+  const kolom = (b, i) => i % b.C;
+  function tetangga(b, i) {
+    const o = [], x = kolom(b, i);
+    if (i >= b.C) o.push(i - b.C); if (i < b.C * (b.R - 1)) o.push(i + b.C); if (x) o.push(i - 1); if (x < b.C - 1) o.push(i + 1);
+    return o.filter(n => !b.lubang.has(n));
   }
-  function bacaKode(kode) {
-    const m = String(kode || '').trim().toLowerCase().match(/([a-z0-9]{1,10})-([0-9a-z]{5})([0-9a-z]{2})\b/);
-    if (!m) return null;
-    const nama = m[1].toUpperCase();
-    if (cek(nama, m[2]) !== parseInt(m[3], 36)) return null;
-    let x = mul(parseInt(m[2], 36) % P, modInv(KALI, P)) - 1;
-    const spots = [];
-    for (let i = 0; i < 5; i++) { spots.unshift(x % 24); x = Math.floor(x / 24); }
-    return x === 0 && new Set(spots).size === 5 ? { nama, spots } : null;
-  }
+  // Benang boleh menyilang jahitan, tapi tidak boleh menumpuk di ruas yang sama.
+  // Yang jadi tembok hanya sekian jahitan terakhir (b.tembok). Yang lebih lama memudar dan bebas dilewati.
+  const ruasBebas = (b, a, z) => !b.pakai.has(tepi(a, z));
+  const keras = b => b.jahitan.slice(Math.max(b.pudar, b.jahitan.length - b.tembok));
+  function hitungTembok(b) { b.pakai = new Set(); for (const J of keras(b)) for (let k = 1; k < J.length; k++) b.pakai.add(tepi(J[k - 1], J[k])); }
 
-  const api = { SPOTS, ITEMS, NYAWA, rng, acak, jumlahBarang, jumlahGeledah, waktuSembunyi, rumahBaru, bobotMaling, rencanaMaling, palingHafal, pasanganHafal, nilaiHarta, mulai, mulaiMalam, sembunyikan, malamMaling, jawab, tutupMalam, akhiri, RAMPOK_ITEM, RAMPOK_COBA, buatKode, bacaKode, bersih };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TA = api;
+  function rute(b, a, z) { // jalur terpendek a -> z, atau null
+    const dari = new Map([[a, -1]]), q = [a];
+    while (q.length) {
+      const i = q.shift(); if (i === z) { const p = []; for (let k = z; k !== -1; k = dari.get(k)) p.unshift(k); return p; }
+      if (i !== a && b.jepit.has(i) && b.sel[i] !== null) continue; // kartu dijepit: benang berhenti
+      for (const n of tetangga(b, i)) if (!dari.has(n) && ruasBebas(b, i, n)) { dari.set(n, i); q.push(n); }
+    }
+    return null;
+  }
+  const jarak = (b, a, z) => { const p = rute(b, a, z); return p ? p.length - 1 : Infinity; };
+  function pasangan(b) { const m = new Map(), o = []; b.sel.forEach((k, i) => { if (k === null) return; if (m.has(k)) o.push([m.get(k), i]); else m.set(k, i); }); return o; }
+  const kusut = b => pasangan(b).some(([a, z]) => !rute(b, a, z));
+
+  // Tarikan. Membuka satu kartu atau melangkah satu petak memakai 1 benang.
+  function mulai(b, i) {
+    if (b.selesai || b.jalur.length || b.benang < 1 || b.sel[i] === null || b.lubang.has(i)) return { ok: false };
+    b.benang--; b.jalur = [i]; return { ok: true };
+  }
+  function maju(b, i) {
+    const J = b.jalur, h = J[J.length - 1];
+    if (!J.length) return { ok: false };
+    if (J.length > 1 && i === J[J.length - 2]) { J.pop(); return { ok: true, mundur: true }; } // mundur gratis, tapi benangnya tidak kembali
+    if (!tetangga(b, h).includes(i) || J.includes(i)) return { ok: false };
+    if (!ruasBebas(b, h, i)) return { ok: false, sebab: 'tumpuk' };
+    if (J.length > 1 && b.jepit.has(h) && b.sel[h] !== null) return { ok: false, sebab: 'jepit' };
+    if (b.benang < 1) return { ok: false, sebab: 'habis' };
+    b.benang--; J.push(i);
+    if (b.sel[i] === null || b.sel[i] !== b.sel[J[0]]) return { ok: true, cocok: false };
+    // ketemu kembarannya
+    const a = J[0], pas = J.length - 1 === jarak(b, a, i), id = b.sel[i]; b.jalur = [];
+    b.jahitan.push(J.slice()); b.sel[a] = b.sel[i] = null; b.pasang--;
+    b.beruntun = pas ? b.beruntun + 1 : 0; if (pas) b.pas++;
+    const bonus = Math.min(2, Math.max(0, b.beruntun - 1)); b.benang += bonus;
+    if (!b.pasang) b.selesai = 'menang';
+    hitungTembok(b);
+    // Kalau ada pasangan yang terkurung, jahitan tertua memudar lebih cepat. Papan tidak pernah buntu.
+    while (b.pakai.size && kusut(b)) { b.pudar = b.jahitan.length - keras(b).length + 1; hitungTembok(b); }
+    return { ok: true, cocok: true, id, jalur: J, pas, bonus };
+  }
+  function lepas(b) { const J = b.jalur; b.jalur = []; if (J.length) b.beruntun = 0; return J; }
+  function periksa(b) { // dipanggil setelah tiap tarikan
+    if (b.selesai) return b.selesai;
+    if (b.benang < 2) return (b.selesai = 'habis');
+    return '';
+  }
+  // Angin menukar dua kartu tertutup. Hanya setelah pasangan ke-n, dan tidak pernah membuat papan buntu.
+  function tiup(b, r) {
+    if (!b.angin || b.selesai || b.pasang < 2 || (b.total - b.pasang) % b.angin) return null;
+    const ada = b.sel.map((k, i) => (k === null || b.jepit.has(i) ? -1 : i)).filter(i => i >= 0);
+    for (let c = 0; c < 30; c++) {
+      const [x, y] = acak(ada, r); if (y === undefined) return null; if (b.sel[x] === b.sel[y]) continue;
+      [b.sel[x], b.sel[y]] = [b.sel[y], b.sel[x]];
+      if (kusut(b)) { [b.sel[x], b.sel[y]] = [b.sel[y], b.sel[x]]; continue; }
+      return [x, y];
+    }
+    return null;
+  }
+  const bintang = b => (b.selesai !== 'menang' ? 0 : b.benang >= b.b3 ? 3 : b.benang >= b.b2 ? 2 : 1);
+
+  const api = { rng, acak, GAMBAR, WARNA, tepi, buat, tetangga, rute, jarak, pasangan, kusut, ideal, keras, mulai, maju, lepas, periksa, tiup, bintang };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BM = api;
 })(typeof self !== 'undefined' ? self : this);

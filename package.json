@@ -1,13 +1,14 @@
 {
-  "name": "tempat-aman",
+  "name": "benang-merah",
   "version": "0.1.0",
   "private": true,
-  "description": "Game web kasual: sembunyikan barang dari maling, lalu ingat sendiri tempatnya.",
+  "description": "Game memory web: tarik benang dari satu kartu ke kembarannya.",
   "scripts": {
     "start": "npx --yes http-server -c-1 .",
     "test": "node --test test/*.test.js",
-    "test:layar": "node test/main.e2e.js",
-    "simulasi": "node tools/simulasi.js",
+    "test:layar": "node test/layar.e2e.js",
+    "kalibrasi": "node tools/kalibrasi.js",
+    "peluang": "node tools/kalibrasi.js --cek",
     "skoring": "node tools/skoring.js"
   }
 }

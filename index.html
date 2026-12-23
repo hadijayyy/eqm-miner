@@ -2,34 +2,32 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Tempat Aman</title>
-<meta name="claude:search" content="Game web kasual berbahasa Indonesia. Pemain menyembunyikan barang berharga di 24 tempat dalam rumah, menonton maling menggeledah pada malam hari, lalu harus mengingat sendiri tempatnya. Barang yang terlupa tetap terkubur di rumah dan bisa ketemu lagi. Rumah kartun potongan melintang dengan empat kamar warna-warni. Gabungan game ingatan dan petak umpet barang.">
-<meta name="description" content="Sembunyikan barangmu dari maling. Lalu ingat sendiri di mana.">
+<title>Benang Merah</title>
+<meta name="claude:search" content="Game memory web berbahasa Indonesia dengan 30 level. Pemain menarik benang merah dari satu kartu tertutup ke kembarannya. Kartu yang dilewati terbuka sekilas, dan tiap langkah memakai jatah benang. Kartunya kertas origami yang membuka seperti lipatan amplop. Gabungan mencari pasangan kartu (memory, concentration) dengan menggambar jalur.">
+<meta name="description" content="Tarik benang dari satu kartu ke kembarannya. Ingat yang sempat kelihatan.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-fase="beranda">
-<main id="app">
-  <svg id="rumah" viewBox="-4 0 408 512" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Rumah dengan 24 tempat sembunyi"></svg>
-  <section id="sisi">
-    <div id="hud">
-      <span id="nyawa" role="img" aria-label="3 nyawa"></span>
-      <b id="malam"></b>
-      <b id="uang"></b>
+<body data-bab="0">
+<main id="peta"></main>
+<main id="main" hidden>
+  <header>
+    <button id="balik" aria-label="Kembali ke daftar level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="meter">
+      <div id="angka"><svg id="gulungan" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 6h22v5H9zM9 29h22v5H9z" fill="#b98a55"/><path d="M12 11h16v18H12z" fill="#c8102e"/><path d="M12 15l16-3M12 20l16-3M12 25l16-3M13 29l15-3" stroke="#f0687c" stroke-width="1.600"/></svg><b id="benang"></b><span id="nolevel"></span></div>
+      <div id="bar"><i></i><u></u><u></u></div>
     </div>
-    <div id="pita" aria-live="polite">
-      <div id="kartu"></div>
-      <div><h2 id="judul"></h2><p id="ket"></p></div>
-      <div id="waktu"><i></i></div>
-    </div>
-    <div id="lembar"></div>
-  </section>
-  <button id="suara" aria-label="Suara" aria-pressed="true"></button>
-  <div id="toast" role="status"></div>
+    <button id="ulang" aria-label="Ulangi level"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3.500V8h-4.500"/></svg></button>
+    <button id="suara" aria-label="Suara"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/><path class="off" d="M16 10l4.500 4.500M20.500 10L16 14.500"/></svg></button>
+  </header>
+  <div id="wadah"><div id="papan" tabindex="0" role="application" aria-label="Papan kartu. Panah untuk pindah, spasi untuk mulai atau melepas benang."></div></div>
+  <p id="pesan" role="status"></p>
 </main>
+<div id="hasil" hidden></div>
 <script src="core.js"></script>
+<script src="levels.js"></script>
 <script src="art.js"></script>
 <script src="ui.js"></script>
 </body>
