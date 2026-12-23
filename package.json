@@ -1,0 +1,13 @@
+{
+  "name": "tempat-aman",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game web kasual: sembunyikan barang dari maling, lalu ingat sendiri tempatnya.",
+  "scripts": {
+    "start": "npx --yes http-server -c-1 .",
+    "test": "node --test test/*.test.js",
+    "test:layar": "node test/main.e2e.js",
+    "simulasi": "node tools/simulasi.js",
+    "skoring": "node tools/skoring.js"
+  }
+}
