@@ -1,4 +1,4 @@
-// 18 bentuk origami. Tiap bentuk = daftar faset [titik, gelap-terang], warnanya bisa diganti untuk bab "Beda warna".
+// 18 bentuk origami. Tiap bentuk = warna dasar + daftar faset [titik, gelap-terang, warna lain].
 (function (root) {
   const F = {
     bangau: ['#3f6fd9', ['3,24 23,40 19,47', -1], ['23,40 28,6 37,38', 1], ['28,6 46,15 37,38', -1], ['37,38 56,17 46,46', 0], ['56,17 63,25 53,24', -2], ['19,47 23,40 37,38 46,46 33,57', 2]],
@@ -20,14 +20,14 @@
     berlian: ['#18a999', ['17,12 47,12 32,27', 3], ['17,12 32,27 4,27', 1], ['47,12 60,27 32,27', 0], ['4,27 22,27 32,58', 0], ['22,27 42,27 32,58', 2], ['42,27 60,27 32,58', -2]],
     gunung: ['#6f7f94', ['23,10 23,55 2,55', 1], ['23,10 42,55 23,55', -1], ['46,24 46,55 33,55', 0], ['46,24 62,55 46,55', -2], ['23,10 29,24 23,28 23,10', 4], ['23,10 23,28 16,25', 5]],
   };
-  const NAMA = Object.keys(F), VARIAN = ['', '#e0572f', '#2d62c9'];
+  const NAMA = Object.keys(F);
   function warna(hex, s) {
     const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), k = Math.min(.92, Math.abs(s) * (s > 0 ? .17 : .13)), t = s > 0 ? 255 : 20;
     return `rgb(${c.map(x => Math.round(x + (t - x) * k)).join()})`;
   }
   function bentuk(id) {
-    const n = NAMA[id % NAMA.length], v = VARIAN[Math.floor(id / NAMA.length)], [dasar, ...f] = F[n];
-    return f.map(([p, s, w]) => { const c = warna(v || w || dasar, s); return `<polygon points="${p}" fill="${c}" stroke="${c}" stroke-width=".6" stroke-linejoin="round"/>`; }).join('');
+    const [dasar, ...f] = F[NAMA[id]];
+    return f.map(([p, s, w]) => { const c = warna(w || dasar, s); return `<polygon points="${p}" fill="${c}" stroke="${c}" stroke-width=".6" stroke-linejoin="round"/>`; }).join('');
   }
   root.ART = { NAMA, bentuk, ikon: id => `<svg viewBox="0 0 64 64" aria-hidden="true">${bentuk(id)}</svg>` };
 })(self);

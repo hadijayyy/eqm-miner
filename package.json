@@ -1,8 +1,8 @@
 {
-  "name": "benang-merah",
+  "name": "kartu-kembar",
   "version": "0.1.0",
   "private": true,
-  "description": "Game memory web: tarik benang dari satu kartu ke kembarannya.",
+  "description": "Game memory web: buka dua kartu, cari yang gambarnya sama.",
   "scripts": {
     "start": "npx --yes http-server -c-1 .",
     "test": "node --test test/*.test.js",

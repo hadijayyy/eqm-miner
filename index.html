@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Benang Merah</title>
-<meta name="claude:search" content="Game memory web berbahasa Indonesia dengan 30 level. Pemain menarik benang merah dari satu kartu tertutup ke kembarannya. Kartu yang dilewati terbuka sekilas, dan tiap langkah memakai jatah benang. Kartunya kertas origami yang membuka seperti lipatan amplop. Gabungan mencari pasangan kartu (memory, concentration) dengan menggambar jalur.">
-<meta name="description" content="Tarik benang dari satu kartu ke kembarannya. Ingat yang sempat kelihatan.">
+<title>Kartu Kembar</title>
+<meta name="claude:search" content="Game memory web berbahasa Indonesia dengan 30 level. Buka dua kartu, cari yang gambarnya sama (memory, concentration, cocokkan kartu). Mulai dari 4 kartu sampai 36 kartu, dengan bintang dan rekor langkah di tiap level. Kartunya kertas origami yang membuka seperti lipatan amplop.">
+<meta name="description" content="Buka dua kartu. Kalau gambarnya sama, jadi pasangan.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
@@ -15,14 +15,11 @@
 <main id="main" hidden>
   <header>
     <button id="balik" aria-label="Kembali ke daftar level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div id="meter">
-      <div id="angka"><svg id="gulungan" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 6h22v5H9zM9 29h22v5H9z" fill="#b98a55"/><path d="M12 11h16v18H12z" fill="#c8102e"/><path d="M12 15l16-3M12 20l16-3M12 25l16-3M13 29l15-3" stroke="#f0687c" stroke-width="1.600"/></svg><b id="benang"></b><span id="nolevel"></span></div>
-      <div id="bar"><i></i><u></u><u></u></div>
-    </div>
+    <div id="info"><div><span id="nolevel"></span><span id="nilai"></span></div><b id="langkah"></b></div>
     <button id="ulang" aria-label="Ulangi level"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3.500V8h-4.500"/></svg></button>
     <button id="suara" aria-label="Suara"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/><path class="off" d="M16 10l4.500 4.500M20.500 10L16 14.500"/></svg></button>
   </header>
-  <div id="wadah"><div id="papan" tabindex="0" role="application" aria-label="Papan kartu. Panah untuk pindah, spasi untuk mulai atau melepas benang."></div></div>
+  <div id="wadah"><div id="papan"></div></div>
   <p id="pesan" role="status"></p>
 </main>
 <div id="hasil" hidden></div>
